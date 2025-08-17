@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Airbnb</title>
+    
+    <!-- PWA Meta tags pour Android -->
+    <meta name="theme-color" content="#FF5A5F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" id="manifest-link">
+    
+    <!-- Icône pour l'écran d'accueil -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">
+    
+    <script>
+        // Créer le manifest dynamiquement
+        const manifestData = {
+            "name": "Calculateur Airbnb",
+            "short_name": "Airbnb Calc",
+            "description": "Calculez vos revenus Airbnb instantanément",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#FF5A5F",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiNGRjVBNUYiLz4KPHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeD0iNDYiIHk9IjQ2IiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik01MCA4TDIwIDM4SDgwTDUwIDhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgNDBWODBINDBWNTBIODBWODBIODBWNDBIMjBaIiBmaWxsPSJ3aGl0ZSIvPgo8Y2lyY2xlIGN4PSI2NSIgY3k9IjY1IiByPSI1IiBmaWxsPSIjRkY1QTVGIi8+Cjwvc3ZnPgo8L3N2Zz4K",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-link').href = manifestURL;
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            color: #FF5A5F;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #FF5A5F;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FF5A5F, #FF385C);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 90, 95, 0.3);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border-left: 5px solid #28a745;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 18px;
+            color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .result-value {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .coefficient-highlight {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .coefficient-highlight .coeff-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e1e5e9;
+        }
+        
+        .settings h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .settings input {
+            padding: 10px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .calculator {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="logo">
+            <h1>🏠 Calculateur Airbnb</h1>
+            <p>Calculez vos revenus nets instantanément</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="pricePerNight">Prix affiché par nuit (€)</label>
+            <input type="number" id="pricePerNight" placeholder="Ex: 100" min="0" step="0.01">
+        </div>
+        
+        <button class="calculate-btn" onclick="calculate()">Calculer mes revenus</button>
+        
+        <div id="results" style="display: none;"></div>
+        
+        <div class="settings">
+            <h3>⚙️ Paramètres de votre annonce</h3>
+            <div class="settings-grid">
+                <div>
+                    <label for="cleaningFee">Frais de ménage (€)</label>
+                    <input type="number" id="cleaningFee" value="47" min="0" step="0.01">
+                </div>
+                <div>
+                    <label for="actualCleaningCost">Coût réel ménage (€)</label>
+                    <input type="number" id="actualCleaningCost" value="47" min="0" step="0.01">
+                </div>
+                <div>
+                    <label for="airbnbCommission">Commission Airbnb (%)</label>
+                    <input type="number" id="airbnbCommission" value="15" min="0" max="100" step="0.1">
+                </div>
+                <div>
+                    <label for="vatRate">TVA sur commission (%)</label>
+                    <input type="number" id="vatRate" value="20" min="0" max="100" step="0.1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const pricePerNight = parseFloat(document.getElementById('pricePerNight').value);
+            const cleaningFee = parseFloat(document.getElementById('cleaningFee').value);
+            const actualCleaningCost = parseFloat(document.getElementById('actualCleaningCost').value);
+            const airbnbCommission = parseFloat(document.getElementById('airbnbCommission').value) / 100;
+            const vatRate = parseFloat(document.getElementById('vatRate').value) / 100;
+            
+            if (!pricePerNight || pricePerNight <= 0) {
+                alert('Veuillez entrer un prix par nuit valide');
+                return;
+            }
+            
+            // Calculs
+            const totalGuestPayment = pricePerNight + cleaningFee;
+            const commission = totalGuestPayment * airbnbCommission;
+            const vat = commission * vatRate;
+            const totalDeductions = commission + vat;
+            const grossRevenue = totalGuestPayment - totalDeductions;
+            const netRevenue = grossRevenue - actualCleaningCost;
+            
+            const coefficient = netRevenue / pricePerNight;
+            
+            // Affichage des résultats
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="result-row">
+                    <span class="result-label">💰 Paiement total du voyageur</span>
+                    <span class="result-value">${totalGuestPayment.toFixed(2)}€</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">📝 Commission Airbnb (${(airbnbCommission*100)}%)</span>
+                    <span class="result-value">-${commission.toFixed(2)}€</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">💸 TVA sur commission (${(vatRate*100)}%)</span>
+                    <span class="result-value">-${vat.toFixed(2)}€</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">🧹 Coût réel du ménage</span>
+                    <span class="result-value">-${actualCleaningCost.toFixed(2)}€</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">✅ VOTRE REVENU NET</span>
+                    <span class="result-value">${netRevenue.toFixed(2)}€</span>
+                </div>
+                
+                <div class="coefficient-highlight">
+                    <div>🎯 Coefficient multiplicateur</div>
+                    <div class="coeff-number">${coefficient.toFixed(4)}</div>
+                    <div>Pour ${pricePerNight}€/nuit → vous gagnez ${netRevenue.toFixed(2)}€</div>
+                </div>
+            `;
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Calcul automatique lors de la frappe
+        document.getElementById('pricePerNight').addEventListener('input', function() {
+            if (this.value) {
+                calculate();
+            }
+        });
+        
+        // PWA - Service Worker pour fonctionnement hors ligne
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'airbnb-calc-v1';
+                const urlsToCache = ['/'];
+                
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME)
+                        .then(cache => cache.addAll(urlsToCache))
+                    );
+                });
+                
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request)
+                        .then(response => response || fetch(event.request))
+                    );
+                });
+            `;
+            
+            const swBlob = new Blob([swCode], {type: 'application/javascript'});
+            const swURL = URL.createObjectURL(swBlob);
+            
+            navigator.serviceWorker.register(swURL).then(() => {
+                console.log('PWA installée avec succès!');
+            });
+        }
+        
+        // Bouton d'installation PWA
+        let deferredPrompt;
+        const installButton = document.createElement('button');
+        installButton.textContent = '📱 Installer l\'app';
+        installButton.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+            z-index: 1000;
+            display: none;
+        `;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+            document.body.appendChild(installButton);
+        });
+        
+        installButton.addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    installButton.style.display = 'none';
+                });
+            }
+        });
+        
+        // Recalcul si les paramètres changent
+        ['cleaningFee', 'actualCleaningCost', 'airbnbCommission', 'vatRate'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                if (document.getElementById('pricePerNight').value) {
+                    calculate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
